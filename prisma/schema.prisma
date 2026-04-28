@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  categories   Category[]
+  expenses     Expense[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  color    String
+  userId   Int
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+  budget   Budget?
+}
+
+model Expense {
+  id          Int       @id @default(autoincrement())
+  amount      Float
+  date        DateTime
+  description String?
+  categoryId  Int
+  userId      Int
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Budget {
+  id          Int      @id @default(autoincrement())
+  limitAmount Float
+  categoryId  Int      @unique
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+}
